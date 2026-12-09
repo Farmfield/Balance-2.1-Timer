@@ -1,0 +1,8 @@
+{
+  "version": "1.1.2",
+  "appId": 1138265,
+  "sha256": "96b80eaa7842a99e3fe6dc9fbddfee5e71ca5f4674cf9ad77251a97ff603a79f",
+  "tests": "Direct handoff with native timer invalidation, repeated resume, app/AOD cleanup; full face/AOD regressions",
+  "firmwareTest": "Balance 2 OS 5.0 / API 4.2 simulator; native app opened by tapping face, started 8 seconds, returned directly to face; screenshots show TMR 00:07 then 00:04 without display cycling",
+  "physicalTest": "Pending user verification"
+}

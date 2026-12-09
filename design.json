@@ -1,0 +1,59 @@
+{
+  "stage": "Direct native countdown and raw getter diagnostic",
+  "options": [
+    {
+      "id": "02-tangerine",
+      "name": "02  TANGERINE",
+      "note": "Warm charcoal / vivid orange / soft ivory",
+      "panel": "#423C38",
+      "accent": "#FF963C",
+      "contour": "#806956",
+      "graph": "#FF963C",
+      "graphStart": "#d4d4d4",
+      "outline": {
+        "color": "#BFA897",
+        "width": 1.5
+      },
+      "heartIcon": "#d4d4d4",
+      "heartLabel": "#d4d4d4",
+      "restoredTickIndices": [
+        12,
+        18,
+        42,
+        48
+      ]
+    }
+  ],
+  "seams": {
+    "rotationDegrees": -3,
+    "width": 21,
+    "tangentialSweep": 35,
+    "curve": "point and V-notch, 7 degree spacing",
+    "ringRadius": 212,
+    "ringWidth": 35
+  },
+  "source": "Current Balance 2.1 runtime preview",
+  "unchangedProductionFilesVerified": 702,
+  "wadaReference": "https://sanzocolors.com/",
+  "wadaNote": "Option 3 adapts the Yellow Orange / Dark Tyrian Blue pairing, adding Pale Lemon Yellow; not a claimed original Wada trio.",
+  "appId": 1138265,
+  "appName": "Balance 2.1 Timer",
+  "version": "1.0.1",
+  "timer": {
+    "nativeBinding": "hmUI.data_type.COUNT_DOWN",
+    "nativeWidgetBounds": {
+      "x": 394,
+      "y": 119,
+      "w": 80,
+      "h": 41
+    },
+    "field": 1,
+    "rawReadout": "JS T:<TEXT> M:<MORE.text>",
+    "pollMs": 1000,
+    "scope": "normal-only",
+    "fallback": "No automatic fallback in this diagnostic",
+    "aod": "world time snapshot",
+    "hardwareResultV100": "User reported timer did not replace world time",
+    "hardwareDiagnosticResult": "pending"
+  }
+}

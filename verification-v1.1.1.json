@@ -1,0 +1,7 @@
+{
+  "version": "1.1.1",
+  "appId": 1138265,
+  "bytes": 858237,
+  "sha256": "b3682f85ac313147e28b25c10f47392141c3321f93f82cd18ed9c7f66f54b054",
+  "tests": "Stationary TMR prefix across 45 minute, 2 hour and maximum-duration timers; hour rollover; complete face/AOD regression suite"
+}

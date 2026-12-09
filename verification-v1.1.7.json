@@ -1,0 +1,7 @@
+{
+  "previewUrl": "watchface://api-mifit-de2.zepp.com/custom/tools/app-dial/download/RoEavqnKHvlWRregTnVkawIawYeNZtzC",
+  "scope": "Screen-gate diagnostic experiment; local runtime tests and Zepp build passed. Physical app-return and sleep/wake tests pending.",
+  "package": "1138265-Balance_2.1_Timer-1.1.7-20261205174432.zab",
+  "sha256": "5368B400D503A6CD5AB55547954B8B332BC763E1087706E5A89F4E56BB055D16",
+  "version": "1.1.7"
+}

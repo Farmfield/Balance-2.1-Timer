@@ -1,0 +1,9 @@
+{
+  "version": "1.1.3",
+  "diagnostic": true,
+  "appId": 1138265,
+  "sha256": "ed63c5fe496106c441e1ac634fe7faaf47d0549e98e71edc6285a55c983f1599",
+  "purpose": "Obtain physical-watch evidence after v1.1.2 failed to resolve first-return freeze",
+  "statusFields": "R resume count, P pause count, T ticks since resume, D Date seconds / U native UTC seconds since resume, S scene, A active flag, last event",
+  "scope": "No claimed freeze fix; no new scheduler; diagnostics only in normal layer; existing interval, alert and AOD behaviour retained"
+}

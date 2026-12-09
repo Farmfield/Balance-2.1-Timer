@@ -1,0 +1,9 @@
+{
+  "version": "1.1.4",
+  "appId": 1138265,
+  "sha256": "6ff3901ff75652a8c56aee398bf351108b7e74b9017952ae60e0bf4f3db6d9b9",
+  "change": "Native non-periodic 2500ms handoff callback recreates ordinary countdown interval after app transition; Screen listener and callback guards cancel both timers on off/hidden/AOD/destroy",
+  "firmwareEvidence": "firmware-v1.1.4.log: 02:05:49.210 native type:1 delay:2500 repeat:0 face pcid600000001; 02:05:53.007 new type:0 repeat:1000 same face context",
+  "scope": "Simulator scheduling verified; physical first-return fix pending; diagnostic retained",
+  "tests": "Mocked page interval suspension recovery; cancellation on screen-off including missed status event, app pause, AOD and destroy"
+}

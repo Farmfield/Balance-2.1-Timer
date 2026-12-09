@@ -1,0 +1,8 @@
+{
+  "version": "1.1.11",
+  "sha256": "9f65f7f05f735f1a6e306af7f318f13aa9cbd247259bc1c70fd45fac9fae50ec",
+  "review": "DeepSeek v1.1.10: 50\u2013180 scale denominator130 and centred80px HR box retained; 99/100/180/300 tests pass",
+  "weather": "Existing matching transparent moon/cloud/shower PNGs 26/27/28 reused; daily forecast sun-bearing indices switch after sunset/before sunrise; missing sun times preserve supplied index",
+  "tests": "test-balance21-night-heart and test-balance21-wake-rollback passed",
+  "scope": "Code/runtime tests and compiled package integrity; not physical watch tested"
+}

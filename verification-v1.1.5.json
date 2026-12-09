@@ -1,0 +1,14 @@
+{
+  "version": "1.1.5",
+  "sha256": "df52925f952dd635831e6931bf061c67d6ee46fa0ac161ba8cffc03969c9ae8f",
+  "tests": [
+    "Stopped file overrides stale shared running state",
+    "Restart uses current saved deadline",
+    "No cross-app reads on per-second ticks",
+    "World time paints before screen-on",
+    "Screen-on starts countdown without another UI cycle",
+    "Duplicate screen-on does not leak native timers",
+    "Pause/off/AOD/destroy stop both timers"
+  ],
+  "scope": "Unit/runtime tests and production package verified; physical-world-time behaviour pending user test"
+}
