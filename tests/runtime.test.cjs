@@ -10,7 +10,9 @@ const runtime = fs.readFileSync(path.join(root, 'watchface/index.js'), 'utf8');
 test('manifest keeps the registered face identity', () => {
   assert.equal(manifest.app.appType, 'watchface');
   assert.equal(manifest.app.appId, 1138265);
-  assert.equal(manifest.app.version.name, '1.1.11');
+  assert.equal(manifest.app.version.name, require('../package.json').version);
+  assert.deepEqual(manifest.targets['active-max'].platforms.map(p => p.deviceSource).sort(),
+    [9568512, 9568513, 9568515, 9572608, 9572609, 9572611]);
 });
 
 test('runtime keeps the paired timer protocol', () => {

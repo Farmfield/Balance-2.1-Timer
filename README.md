@@ -1,6 +1,6 @@
 # Balance 2.1 Timer
 
-Version **1.1.10 (50–180 heart-rate scale and 3-digit HR display)**, app ID **1138265**. Separate frozen copy of Balance 2.1 Orange; Blue and Orange are unchanged.
+Version **1.1.14**, app ID **1138265**. This release uses the approved irregular contours with thicker warm brown strokes and 10% lower contour brightness than v1.1.13. The background and weather marker frames use the same artwork.
 
 Companion: **Balance Timer**, app ID **1139772**. Install both. Tap the world-time/countdown panel to open the timer app. When no timer is active, it shows the first world clock (EST. label, with the existing New York/Washington DST-aware fallback). While Balance Timer runs, the same curved glyphs show TMR MM:SS or TMR H:MM:SS. Stopped/finished/invalid state returns to world time. It does not read the built-in system Timer app.
 

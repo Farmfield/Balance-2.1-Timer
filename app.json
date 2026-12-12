@@ -5,8 +5,8 @@
     "appName": "Balance 2.1 Timer",
     "appType": "watchface",
     "version": {
-      "name": "1.1.11",
-      "code": 14
+      "name": "1.1.14",
+      "code": 17
     },
     "icon": "icon.png",
     "cover": [
@@ -51,6 +51,18 @@
         {
           "name": "Balance 2",
           "deviceSource": 9568515
+        },
+        {
+          "name": "Balance 2",
+          "deviceSource": 9572608
+        },
+        {
+          "name": "Balance 2",
+          "deviceSource": 9572609
+        },
+        {
+          "name": "Balance 2",
+          "deviceSource": 9572611
         }
       ]
     }

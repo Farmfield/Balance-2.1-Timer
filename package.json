@@ -1,13 +1,13 @@
 {
   "name": "balance-2-1-timer-watchface",
-  "version": "1.1.11",
+  "version": "1.1.14",
   "private": true,
   "type": "module",
   "description": "Balance 2.1 Timer watch face with a live countdown from the Balance Timer app",
   "scripts": {
     "generate": "node scripts/balance21-timer-runtime.cjs",
-    "build": "node -r ./scripts/compact-tga.cjs ./node_modules/@zeppos/zeus-cli/bin/main.js build -t \"Amazfit Balance 2\"",
-    "preview": "node -r ./scripts/compact-tga.cjs -r ./scripts/preview-qr.cjs ./node_modules/@zeppos/zeus-cli/bin/main.js preview -t \"Amazfit Balance 2\"",
+    "build": "node -r ./scripts/compact-tga.cjs ./scripts/zeus.cjs build -t \"Amazfit Balance 2\"",
+    "preview": "node -r ./scripts/compact-tga.cjs ./scripts/zeus.cjs preview -t \"Amazfit Balance 2\"",
     "test": "node --test tests/*.test.cjs"
   },
   "devDependencies": {
