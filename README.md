@@ -1,33 +1,40 @@
 # Timers Arrow
 
-Version **1.1.19**, app ID **1138265**. The watch-face editor offers **Balance 2** (default) and **Balance 3**, the supplied numeral sheet at its original proportions. Balance 3 includes a colon and applies to the awake display and both AOD modes. Run `node scripts/balance3-numerals.cjs` to regenerate the font assets.
+Version **1.2.0**, app ID **1138265**. Orange topographic watch face for round-screen Amazfit watches: 480×480 (Balance 2 family, Balance 3, Balance, Active Max, Cheetah Pro, T-Rex 3 family and others), 466×466 (Active 3 Premium, Cheetah 2 Pro, T-Rex 3 Pro 44 mm, T-Rex Dual Solar) and 454×454 (T-Rex 2, Cheetah Round, T-Rex Ultra). Each target ships native-resolution artwork under `assets/r480`, `assets/r466` and `assets/r454`; widget geometry is written in a 480-pixel reference space and scaled at runtime from the device width.
 
-Companion: **Balance Timer**, app ID **1139772**. Install both. Tap the world-time/countdown panel to open the timer app. When no timer is active, it shows the first world clock (EST. label, with the existing New York/Washington DST-aware fallback). While Balance Timer runs, the same curved glyphs show TMR MM:SS or TMR H:MM:SS. Stopped/finished/invalid state returns to world time. It does not read the built-in system Timer app.
+## Editor settings
 
-The face uses API 3 to read @zos/share-storage. modern-adapter.txt maps the modern UI, sensors, routing and filesystem to the frozen approved renderer in baseline-runtime.txt. scripts/balance21-timer-runtime.cjs generates watchface/index.js. Artwork, font sizes, weather/HR layout, Health Overview shortcut and Time/Full AOD choices are retained.
+Long-press the face and open the pencil/edit screen. The compact 24px Infocal-Classic-style editor has 11 rows:
 
-Only an active countdown gets a one-second interval, updating field 1 only. Intervals stop in AOD, when the face pauses/destroys, or when the countdown ends. Full AOD deliberately retains a world-time snapshot rather than a stale per-second countdown. AOD minutes read and update only the time sprites. Rim text caching avoids recomposing unchanged glyph positions.
+- **Top, Top right, Bottom right, Bottom, Bottom left, Top left** — six independent edge complication slots. Each row opens a native full-screen list with the same 12 fields as Infocal Classic: Date, World time, Distance, Battery, Steps, Next sun event, Calories, Heart rate, Temperature, Sunrise, Sunset, Empty. Defaults are the original face: Date, World time, Distance, Battery, Steps, Next sun event.
+- **Main** — 21 colours. Index 0 is the original orange; 1–20 are the shared Neo palette. Recolours the chevron panels, diagonals, graph arcs and rim values through pre-generated layers (`layers/base-{main}.png`, `rim/value/{main}/*`).
+- **Accent** — 21 colours. Recolours the height-line contours (`layers/contours-{accent}.png`).
+- **Height lines** — Off / On (On by default) shows or hides the contour layer.
+- **Font** — Balance 2 (default) or Balance 3, the supplied numeral sheet at its original proportions. Balance 3 includes a colon and applies to both awake and AOD layers.
+- **AOD** — Time (default) or Full. Full draws the tick ring and the six edge texts in grey from the last awake snapshot; the snapshot is restored cold from `balance21-aod.bin`.
 
-Run `npm install`, `npm run generate` to rebuild `watchface/index.js` from `baseline-runtime.txt` and `modern-adapter.txt`, `npm run build`, `npm test`, and `npm run preview` for a developer installation QR. Preview renders are committed; the software preview renderer lives in the Amazfit_Dev workspace. Timer-active-preview uses a fixture and is not hardware evidence.
+Edge fields render with a white label and a main-colour value, e.g. `FRI 27 NOV`, `EST. 04:09`, `DIST 6.4 KM`, `BATT 78%`, `STEPS 8496`, `SET 15:42`, `CAL 1234`, `HR 56`, `TEMP 21C`.
 
-Verified in the installed Balance 2 OS 5.0/API 4.2 firmware simulator: app-to-face sharing after app destruction, curved live countdown, native roller values, app-closed scheduled alert, vibration request, finished/restart/stop UI. Firmware logs/screenshots and final verification notes: .tools/timer-link-verification. Native SystemSounds is unavailable in this desktop firmware, so the app falls back to vibration; physical sound/sleep behaviour needs a watch test.
+## Balance Timer and companion apps
 
-Earlier native COUNT_DOWN diagnostics were inconclusive for JS state access and are superseded by this companion-app implementation. Prior builds and their generator are preserved under backups/balance21-timer-v1.0.1-before-own-timer.
+Companion: **Balance Timer**, app ID **1139772**. Any edge slot set to **World time** shows the first world clock normally (`EST.` label, with the New York/Washington DST-aware fallback) and switches to a curved `TMR MM:SS` / `TMR H:MM:SS` countdown while Balance Timer runs. Tapping that slot opens Balance Timer when the app is installed. Tapping the heart-rate area opens **Health Overview** (app ID 1139582) when installed. Launches are checked with `getAppIdByName` so nothing happens if the companion app is absent.
 
-Version 1.1.1 anchors the TMR prefix using a fixed width reserved for the starting duration format and equal digit advances within the timer. Changing digit widths and dropping below one hour no longer move the prefix. Timer-only formatting; other fields retain their original spacing. No scheduling or power-management changes.
+The runtime uses the modern API 2.0 bridge in `modern-adapter.txt` (`@zos/ui`, `@zos/sensor`, `@zos/router`, `@zos/fs`, `@zos/device` and guarded `@zos/share-storage`), generated into `watchface/index.js` together with `baseline-runtime.txt` by `scripts/balance21-timer-runtime.cjs`. API 2.0 keeps T-Rex 2 (API 2.1) compatibility; on firmware without share-storage the World time slot simply shows world time. Only an active countdown gets a one-second interval; intervals stop in AOD, on pause/destroy and when the countdown ends. Full AOD keeps a world-time snapshot rather than a stale countdown.
 
-Version 1.1.2 explicitly discards/recreates the countdown interval on every delegate resume, tolerating native timer handles invalidated during an app handoff. Tests model the cached-ID failure and verify recovery without a paired pause. Native Balance 2 simulator direct return from app: 00:07 -> 00:04, with no screen-off/on. Screenshots/log: .tools/timer-link-verification/v1.1.2-*.png and firmware-v1.1.2.log. Physical-watch report still needed to confirm this addresses the observed firmware-specific freeze.
+## Build
 
-Hardware update: user reports v1.1.2 still freezes until display off/on. Its simulator pass does not reproduce or resolve the physical-watch defect. Version 1.1.3 adds a small status line at y=285: R resumes, P pauses, T callback count since resume, D Date.now elapsed seconds / U Time.getTime elapsed seconds, S scene, A active flag, last event. Capture while frozen before cycling the display, ideally after five seconds. This diagnostic is not advertised as a fix. It adds no scheduler, reads no diagnostic data in AOD, and writes no debug files. The line and temporary package script flags should be removed after the physical evidence identifies the cause. Previous normal source/config/generator preserved under backups/balance21-timer-v1.1.2-before-return-diagnostic.
+```powershell
+npm install
+npm run generate
+npm test
+npm run build
+npm run verify
+npm run preview
+```
 
-Version 1.1.4 uses an API 4 native, non-periodic 2500ms handoff callback to recreate the ordinary one-second interval after an app return. Both are explicitly cancelled on pause, screen off, AOD and destruction. Screen.getStatus guards a missed screen-off event. The native one-shot executed and recreated a timer in the correct face context in Balance 2 firmware; see verification-v1.1.4.json. A trial native one-second periodic system timer was rejected by firmware and is NOT used here. The diagnostic line remains until physical first-return behaviour is confirmed. No claim that the physical freeze is resolved yet.
+`npm run generate` rebuilds `watchface/index.js` from `baseline-runtime.txt` and `modern-adapter.txt`. `npm run artwork` regenerates `assets/r480` and rescales `assets/r466`/`assets/r454`. `npm run build` (no device argument) builds every declared target with the full device catalogue from `scripts/device-catalogue.cjs`; `npm run preview` builds the Balance 2 package for a hosted developer preview and regenerates `install-qr.png`. `npm run verify [zab]` checks the packaged assets, device sources and editor rows.
 
-Version 1.1.5 prefers the app saved JSON state on resume over potentially stale shared running data. Per-second ticks use only the captured deadline, with no cross-app storage reads. Initial normal-mode painting no longer waits for the Screen sensor to report on; scheduling still waits, and the screen-on event then starts/rearms countdown refresh when needed. Stop/Done and pre-screen-on world-time regression cases pass. Scheduler otherwise unchanged from 1.1.4; diagnostic line remains. Physical confirmation still required.
+## History
 
-Version 1.1.7 is a screen-gate diagnostic experiment. Keeps JS intervals and the existing 2500ms native handoff. Resume schedules without consulting the Screen getter; ticks no longer cancel on that getter. Explicit screen-off events, pause, AOD, expiry and destruction still cancel work. Screen-on recreates the interval even if its old handle survived a firmware suspension. An explicit-off latch prevents minute refresh restarting work after a screen-off event. The diagnostic has cumulative T/D/U counters, raw G status, Q interval/H handoff handles, last stop reason X and a PREV snapshot retained at resume. Hardware testing required: app return, repeated screen off/on, and Quick Settings recovery.
-
-Version 1.1.7 hardware result: no improvement; app return and screen wake freeze, Quick Settings return starts ticking until next sleep. Version 1.1.8 retains the 1.1.7 scheduling gates but replaces JS intervals and delayed handoff with one native 1000ms one-shot per tick. No periodic native timer. Generation checks discard callbacks from cancelled chains. Cumulative diagnostic counters retained. Hardware acceptance and behaviour pending.
-
-Version 1.1.8 hardware result: same app-return and sleep/wake freeze; Quick Settings starts ticking. Version 1.1.9 restores the exact v1.1.2 scheduler generator (JS interval plus delegate pause/resume only), removing Screen listeners, native timers and diagnostics. Retains the current file-authoritative cached shared-state reader. This rollback targets the sleep/wake regression; initial app-return freeze remains an acknowledged limitation pending hardware test.
-
-Version 1.1.10 remaps the curved heart-rate indicator from 50–130 to 50–180; the right scale label now reads 180 and the dot position uses `(HR - 50) / 130`. The HR value uses a fixed 80 px centred text box instead of a box resized to the exact glyph width, fixing the right-edge clipping seen at 100 bpm and above. Scheduler, timer, AOD and the rest of the face are unchanged.
+- 1.0.x–1.1.x: original Balance 2.1 Timer / Timers Arrow development (Balance 2.1 contour redraw, Balance 2 and Balance 3 numerals, curved HR 50–180 scale, Balance Timer countdown protocol, one-second timer scheduling, handoff experiments and diagnostics). Diagnostic UI from 1.1.3–1.1.8 was removed in 1.1.9.
+- **1.2.0**: configurable edge complication fields, Main/Accent colour variants as pre-generated layers, Height lines setting, native 466/454 artwork, modern API bridge and compact 11-row editor. Timer countdown now follows any slot set to World time.
