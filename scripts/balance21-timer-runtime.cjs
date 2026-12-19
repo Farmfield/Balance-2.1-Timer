@@ -3,7 +3,18 @@ const project=path.resolve(__dirname,'..');
 function replaceOnce(source,anchor,replacement){if(source.split(anchor).length!==2)throw Error('Missing/ambiguous anchor: '+anchor.slice(0,90));return source.replace(anchor,replacement)}
 let source=fs.readFileSync(path.join(project,'baseline-runtime.txt'),'utf8');
 source=replaceOnce(source,"  img(0,0,'background.png')",`  let countdownPoll=null,countdownTemplate='00:00'
+  // RAM counters survive delegate pause/resume even if the display never repaints.
+  let tickCount=0,changedCount=0,lastSeconds=null,previous='-',probe=null
+  let redrawStatus=typeof hmUI.redraw==='function'?'ready':'unavailable'
+  function drawProbe(){
+    if(!probe)probe=hmUI.createWidget(hmUI.widget.TEXT,{x:65,y:284,w:350,h:20,text:'',text_size:14,color:0xffffff,align_h:hmUI.align.CENTER_H,align_v:hmUI.align.CENTER_V,show_level:N})
+    probe.setProperty(hmUI.prop.TEXT,'Ticks '+tickCount+'/'+changedCount+'   Prev '+previous+'   '+redrawStatus)
+    if(redrawStatus==='ready'||redrawStatus==='ok'){
+      try{hmUI.redraw();redrawStatus='ok'}catch(_){redrawStatus='error'}
+    }
+  }
   function showWorldClock(){
+    if(probe)probe.setProperty(hmUI.prop.TEXT,'')
     const c=readWorldClock(world,time.utc);label(1,'EST. ',c?pad(c.hour)+':'+pad(c.minute):'--:--')
   }
   function updateWorldOrTimer(fromFile=false){
@@ -13,11 +24,17 @@ source=replaceOnce(source,"  img(0,0,'background.png')",`  let countdownPoll=nul
       countdownTemplate=state.durationSeconds>=36000?'00:00:00':state.durationSeconds>=3600?'0:00:00':'00:00'
       const value=(seconds>=3600?Math.floor(seconds/3600)+':':'')+pad(Math.floor(seconds/60)%60)+':'+pad(seconds%60)
       label(1,'TMR ',value)
-      if(countdownPoll===null)countdownPoll=timer.createTimer(1000,1000,()=>updateWorldOrTimer(),{})
+      if(!fromFile&&seconds!==lastSeconds)changedCount++
+      lastSeconds=seconds
+      if(countdownPoll===null)countdownPoll=timer.createTimer(1000,1000,()=>{tickCount++;updateWorldOrTimer()}, {})
+      drawProbe()
     }else{showWorldClock();stopCountdownPoll()}
   }
   function stopCountdownPoll(){
-    if(countdownPoll!==null){const old=countdownPoll;countdownPoll=null;try{timer.stopTimer(old)}catch(_){}}
+    if(countdownPoll!==null){
+      previous=tickCount+'/'+changedCount
+      tickCount=0;changedCount=0;lastSeconds=null
+      const old=countdownPoll;countdownPoll=null;try{timer.stopTimer(old)}catch(_){}}
   }
   img(0,0,'background.png')`);
 const line="    const c=readWorldClock(world,time.utc);label(1,'EST. ',c?pad(c.hour)+':'+pad(c.minute):'--:--')";

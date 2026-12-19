@@ -133,14 +133,25 @@ WatchFace({
   const time=sensor('TIME'),battery=sensor('BATTERY'),step=sensor('STEP'),distance=sensor('DISTANCE'),heart=sensor('HEART'),weather=sensor('WEATHER'),world=sensor('WORLD_CLOCK')
   const N=hmUI.show_level.ONLY_NORMAL,A=hmUI.show_level.ONLY_AOD
   let paused=false,listening=false,worldReady=false
-  let aodStyle=0,settingsRead=false,fullRendered=false,aodTicks=null,lastSavedSnapshot=''
+  let aodStyle=0,clockFont=0,settingsRead=false,fullRendered=false,aodTicks=null,lastSavedSnapshot=''
   const snapshotFields=Array(6).fill(''),aodFields=Array.from({length:6},()=>[])
   const active=()=>!paused&&hmSetting.getScreenType()===hmSetting.screen_type.WATCHFACE
   const cache=new Map(),normalListeners=[]
   const set=(w,p,v)=>{let c=cache.get(w);if(!c){c=new Map();cache.set(w,c)}const key=JSON.stringify(v);if(c.get(p)!==key){w.setProperty(p,v);c.set(p,key)}}
   const img=(x,y,src,layer=N)=>hmUI.createWidget(hmUI.widget.IMG,{x,y,src,show_level:layer})
   let countdownPoll=null,countdownTemplate='00:00'
+  // RAM counters survive delegate pause/resume even if the display never repaints.
+  let tickCount=0,changedCount=0,lastSeconds=null,previous='-',probe=null
+  let redrawStatus=typeof hmUI.redraw==='function'?'ready':'unavailable'
+  function drawProbe(){
+    if(!probe)probe=hmUI.createWidget(hmUI.widget.TEXT,{x:65,y:284,w:350,h:20,text:'',text_size:14,color:0xffffff,align_h:hmUI.align.CENTER_H,align_v:hmUI.align.CENTER_V,show_level:N})
+    probe.setProperty(hmUI.prop.TEXT,'Ticks '+tickCount+'/'+changedCount+'   Prev '+previous+'   '+redrawStatus)
+    if(redrawStatus==='ready'||redrawStatus==='ok'){
+      try{hmUI.redraw();redrawStatus='ok'}catch(_){redrawStatus='error'}
+    }
+  }
   function showWorldClock(){
+    if(probe)probe.setProperty(hmUI.prop.TEXT,'')
     const c=readWorldClock(world,time.utc);label(1,'EST. ',c?pad(c.hour)+':'+pad(c.minute):'--:--')
   }
   function updateWorldOrTimer(fromFile=false){
@@ -150,11 +161,17 @@ WatchFace({
       countdownTemplate=state.durationSeconds>=36000?'00:00:00':state.durationSeconds>=3600?'0:00:00':'00:00'
       const value=(seconds>=3600?Math.floor(seconds/3600)+':':'')+pad(Math.floor(seconds/60)%60)+':'+pad(seconds%60)
       label(1,'TMR ',value)
-      if(countdownPoll===null)countdownPoll=timer.createTimer(1000,1000,()=>updateWorldOrTimer(),{})
+      if(!fromFile&&seconds!==lastSeconds)changedCount++
+      lastSeconds=seconds
+      if(countdownPoll===null)countdownPoll=timer.createTimer(1000,1000,()=>{tickCount++;updateWorldOrTimer()}, {})
+      drawProbe()
     }else{showWorldClock();stopCountdownPoll()}
   }
   function stopCountdownPoll(){
-    if(countdownPoll!==null){const old=countdownPoll;countdownPoll=null;try{timer.stopTimer(old)}catch(_){}}
+    if(countdownPoll!==null){
+      previous=tickCount+'/'+changedCount
+      tickCount=0;changedCount=0;lastSeconds=null
+      const old=countdownPoll;countdownPoll=null;try{timer.stopTimer(old)}catch(_){}}
   }
   img(0,0,'background.png')
   hmUI.createWidget(hmUI.widget.FILL_RECT,{x:0,y:0,w:480,h:480,color:0,show_level:A})
@@ -186,12 +203,22 @@ WatchFace({
   function label(slot,prefix,value){rim(slot,[[prefix,'white'],[value,'blue']])}
   const digits=[0,1,2,3].map(()=>img(60,201,'time/hour/0.png'))
   const aod=[0,1,2,3].map(()=>img(60,201,'time/aod/0.png',A))
+  const colonLayers=[null,null],balance3Positions=[56,144,252,340]
   function clock(isAod){
     const value=pad(time.hour)+pad(time.minute)
     ;(isAod?aod:digits).forEach((w,i)=>{
-      const n=Number(value[i]),m=DESIGN.time[n]
-      set(w,hmUI.prop.MORE,{x:Math.round(60.45+i*92+m.x),y:m.y,w:m.w,h:m.h,src:'time/'+(isAod?'aod':i<2?'hour':'minute')+'/'+n+'.png'})
+      const n=Number(value[i]),m=DESIGN.time[n],layer=isAod?'aod':i<2?'hour':'minute'
+      if(clockFont===1){
+        set(w,hmUI.prop.MORE,{x:balance3Positions[i],y:201,w:84,h:84,src:'time/balance3/'+layer+'/'+n+'.png'})
+      }else{
+        set(w,hmUI.prop.MORE,{x:Math.round(60.45+i*92+m.x),y:m.y,w:m.w,h:m.h,src:'time/'+layer+'/'+n+'.png'})
+      }
     })
+    const layerIndex=isAod?1:0
+    if(clockFont===1&&!colonLayers[layerIndex]){
+      colonLayers[layerIndex]=img(232,201,'time/balance3/'+(isAod?'aod':'minute')+'/colon.png',isAod?A:N)
+    }
+    if(colonLayers[layerIndex])set(colonLayers[layerIndex],hmUI.prop.VISIBLE,clockFont===1)
   }
   // Frame zero remains visible when the native IMG_LEVEL suppresses zero progress.
   // Every nonzero frame restores the complete underlying arc crop before its dot.
@@ -260,7 +287,17 @@ WatchFace({
   // Native setting is read on build/normal resume, never on the AOD minute path.
   hmUI.createWidget(hmUI.widget.WATCHFACE_EDIT_MASK,{x:0,y:0,w:480,h:480,src:'edit/aod-background.png',show_level:hmUI.show_level.ONLY_EDIT})
   const aodSetting=hmUI.createWidget(hmUI.widget.WATCHFACE_EDIT_GROUP,{edit_id:501,x:60,y:205,w:360,h:70,select_image:'edit/aod-selected.png',un_select_image:'edit/aod-unselected.png',default_type:100900,optional_types:[{type:100900,preview:'edit/aod-0.png',title:'Time',title_en:'Time',title_sc:'Time',title_tc:'Time'},{type:100901,preview:'edit/aod-1.png',title:'Full',title_en:'Full',title_sc:'Full',title_tc:'Full'}],count:2})
-  function readSetting(){try{aodStyle=aodSetting.getProperty(hmUI.prop.CURRENT_TYPE)===100901?1:0}catch(_){aodStyle=0}settingsRead=true}
+  const fontSetting=hmUI.createWidget(hmUI.widget.WATCHFACE_EDIT_GROUP,{
+    edit_id:502,x:60,y:290,w:360,h:70,select_image:'edit/aod-selected.png',un_select_image:'edit/aod-unselected.png',
+    default_type:100902,optional_types:['Balance 2','Balance 3'].map((title,i)=>({
+      type:100902+i,preview:'edit/font-'+i+'.png',title,title_en:title,title_sc:title,title_tc:title
+    })),count:2
+  })
+  function readSetting(){
+    try{aodStyle=aodSetting.getProperty(hmUI.prop.CURRENT_TYPE)===100901?1:0}catch(_){aodStyle=0}
+    try{clockFont=fontSetting.getProperty(hmUI.prop.CURRENT_TYPE)===100903?1:0}catch(_){clockFont=0}
+    settingsRead=true
+  }
   function saveSnapshot(){
     if(aodStyle!==1||!snapshotFields.every(Boolean))return
     const payload=JSON.stringify({version:1,fields:snapshotFields})

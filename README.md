@@ -1,6 +1,6 @@
-# Balance 2.1 Timer
+# Timers Arrow
 
-Version **1.1.14**, app ID **1138265**. This release uses the approved irregular contours with thicker warm brown strokes and 10% lower contour brightness than v1.1.13. The background and weather marker frames use the same artwork.
+Version **1.1.19**, app ID **1138265**. The watch-face editor offers **Balance 2** (default) and **Balance 3**, the supplied numeral sheet at its original proportions. Balance 3 includes a colon and applies to the awake display and both AOD modes. Run `node scripts/balance3-numerals.cjs` to regenerate the font assets.
 
 Companion: **Balance Timer**, app ID **1139772**. Install both. Tap the world-time/countdown panel to open the timer app. When no timer is active, it shows the first world clock (EST. label, with the existing New York/Washington DST-aware fallback). While Balance Timer runs, the same curved glyphs show TMR MM:SS or TMR H:MM:SS. Stopped/finished/invalid state returns to world time. It does not read the built-in system Timer app.
 

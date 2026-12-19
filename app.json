@@ -2,11 +2,11 @@
   "configVersion": "v3",
   "app": {
     "appId": 1138265,
-    "appName": "Balance 2.1 Timer",
+    "appName": "Timers Arrow",
     "appType": "watchface",
     "version": {
-      "name": "1.1.14",
-      "code": 17
+      "name": "1.1.19",
+      "code": 22
     },
     "icon": "icon.png",
     "cover": [
@@ -69,7 +69,7 @@
   },
   "i18n": {
     "en-US": {
-      "appName": "Balance 2.1 Timer"
+      "appName": "Timers Arrow"
     }
   },
   "defaultLanguage": "en-US"
