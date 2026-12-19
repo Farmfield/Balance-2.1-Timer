@@ -1,14 +1,14 @@
-// Timers Arrow: layered 480-design artwork with native 466/454 scaling, configurable edge
+// Time's Arrow: layered 480-design artwork with native 466/454 scaling, configurable edge
 // complications (six independent field slots), height lines, main/accent colours, Balance 2 or
-// Balance 3 clock numerals, Balance Timer countdown in any World time slot and Time/Full AOD.
+// Balance 3 clock numerals, Face Timer countdown in any World time slot and Time/Full AOD.
 const DESIGN = {"chars":" 0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ.:%-","rimWidths":[6.79443359375,13.95947265625,8.412744140625,13.07001953125,13.378857421875,14.391845703125,13.774169921875,12.983544921875,12.736474609375,14.231250000000001,12.983544921875,16.38076171875,16.33134765625,15.651904296875001,16.603125000000002,15.120703125,14.144775390625,16.356054687500002,17.17138671875,6.9673828125,12.785888671875,16.232519531250002,14.50302734375,19.7162109375,17.714941406250002,16.33134765625,15.750732421875,16.62783203125,16.491943359375,15.577783203125,12.18056640625,16.57841796875,14.848925781250001,21.420996093750002,14.354785156250001,12.72412109375,13.76181640625,5.73203125,5.73203125,17.381396484375,12.131152343750001],"numberWidths":[16,8,16,16,18,16,16,16,16,16],"time":[{"x":0,"y":201,"w":84,"h":82},{"x":11.68,"y":201,"w":87,"h":84},{"x":0,"y":201,"w":84,"h":82},{"x":0,"y":201,"w":84,"h":82},{"x":0,"y":201,"w":84,"h":82},{"x":0,"y":201,"w":84,"h":82},{"x":0,"y":201,"w":84,"h":82},{"x":0,"y":201,"w":84,"h":82},{"x":0,"y":201,"w":84,"h":82},{"x":0.37,"y":200,"w":83,"h":87}],"weatherCrop":{"x":126,"y":80,"w":228,"h":65},"minusWidth":13,"degreeWidth":9} // GENERATED_DESIGN
 // Index 0 is the original face colour; 1-20 use the shared Neo palette.
 const COLOURS = [['Original orange','ff963c'],['Teal','217785'],['Turquoise','2cbfae'],['Mint','5acb99'],['Green','50b65b'],['Lime','96bd3f'],['Yellow','e5cc43'],['Gold','e5a43c'],['Orange','ff6b2c'],['Coral','ef6351'],['Red','e84444'],['Crimson','cb3b60'],['Rose','df548d'],['Pink','e375bb'],['Magenta','cb4cc7'],['Purple','9d60d7'],['Violet','785ed7'],['Indigo','5b6dd6'],['Blue','438edb'],['Sky','4fb7df'],['Cyan','39c7d4']]
 const ACCENT_NAMES = ['Original umber','Teal','Turquoise','Mint','Green','Lime','Yellow','Gold','Orange','Coral','Red','Crimson','Rose','Pink','Magenta','Purple','Violet','Indigo','Blue','Sky','Cyan']
 // Edge complication choices: 0 Date, 1 World time, 2 Distance, 3 Battery, 4 Steps, 5 Next sun event,
-// 6 Calories, 7 Heart rate, 8 Temperature, 9 Sunrise, 10 Sunset, 11 Empty (same order as Infocal Classic).
+// 6 Calories, 7 Heart rate, 8 Temperature, 9 Sunrise, 10 Sunset, 11 Empty (same order as Infocal Z).
 const FIELD_COUNT = 12
-// Compact Infocal Classic style editor rows (11 rows: six fields, Main, Accent, Height lines, Font, AOD).
+// Compact Infocal Z style editor rows (11 rows: six fields, Main, Accent, Height lines, Font, AOD).
 const EDIT = { startY: 100, step: 24, h: 24, widths: [360,360,360,360,360,360,360,360,360,360,360] }
 
 // Native-resolution scaling: artwork exists for 480, 466 and 454 px screens.
@@ -106,7 +106,7 @@ WatchFace({
   createWidget(hmUI.widget.FILL_RECT,{x:0,y:0,w:480,h:480,color:0,show_level:A})
   const fields=Array.from({length:6},()=>[])
   const lastSlotText=new Map()
-  // Balance Timer countdown state (shared storage is read on normal refresh/resume only).
+  // Face Timer countdown state (shared storage is read on normal refresh/resume only).
   let countdownPoll=null,countdownTemplate='00:00',worldTimerOn=false
   function stopCountdownPoll(){ if(countdownPoll!==null){const old=countdownPoll;countdownPoll=null;try{timer.stopTimer(old)}catch(_){}} }
   function hideRim(target){target.forEach(slot=>slot.forEach(w=>set(w,hmUI.prop.VISIBLE,false)))}
@@ -204,7 +204,7 @@ WatchFace({
     set(icon,hmUI.prop.MORE,{x:start,y:116,w:76,h:77,src:'weather/'+index+'.png'})
     set(temperature,hmUI.prop.MORE,Object.assign({},temperatureProps,{x:start+80}))
   }
-  // --- Configurable edge complications + Balance Timer countdown ------------------
+  // --- Configurable edge complications + Face Timer countdown ------------------
   let timerZones=[]
   const tides=()=>weatherData&&weatherData.tideData&&weatherData.tideData.data
   function fieldParts(slot){
@@ -338,10 +338,10 @@ WatchFace({
   this.cleanup=()=>{stop();if(minute!==undefined)time.removeEventListener(minute,refresh)}
   refresh(true)
   createWidget(hmUI.widget.IMG_CLICK,{x:105,y:78,w:270,h:110,src:'weather-tap.png',type:hmUI.data_type.WEATHER_CURRENT,show_level:N})
-  // Transparent rim zones: tapping a World time (or TMR) slot opens Balance Timer.
+  // Transparent rim zones: tapping a World time (or TMR) slot opens Face Timer.
   timerZones=TIMER_ZONE_BOXES.map(box=>{
     const zone=createWidget(hmUI.widget.IMG,{x:box[0],y:box[1],w:box[2],h:box[3],src:'timer-tap.png',show_level:N})
-    zone.addEventListener(hmUI.event.CLICK_UP,()=>{if(active())hmApp.startApp({appid:TIMER_APP_ID,url:'page/index',name:'Balance Timer'})})
+    zone.addEventListener(hmUI.event.CLICK_UP,()=>{if(active())hmApp.startApp({appid:TIMER_APP_ID,url:'page/index',name:'Face Timer'})})
     return zone
   })
   updateTimerZones()

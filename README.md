@@ -1,12 +1,12 @@
-# Timers Arrow
+# Time's Arrow
 
-Version **1.2.0**, app ID **1138265**. Orange topographic watch face for round-screen Amazfit watches: 480×480 (Balance 2 family, Balance 3, Balance, Active Max, Cheetah Pro, T-Rex 3 family and others), 466×466 (Active 3 Premium, Cheetah 2 Pro, T-Rex 3 Pro 44 mm, T-Rex Dual Solar) and 454×454 (T-Rex 2, Cheetah Round, T-Rex Ultra). Each target ships native-resolution artwork under `assets/r480`, `assets/r466` and `assets/r454`; widget geometry is written in a 480-pixel reference space and scaled at runtime from the device width.
+Version **1.3.0**, app ID **1138265**. Orange topographic watch face for round-screen Amazfit watches: 480×480 (Balance 2 family, Balance 3, Balance, Active Max, Cheetah Pro, T-Rex 3 family and others), 466×466 (Active 3 Premium, Cheetah 2 Pro, T-Rex 3 Pro 44 mm, T-Rex Dual Solar) and 454×454 (T-Rex 2, Cheetah Round, T-Rex Ultra). Each target ships native-resolution artwork under `assets/r480`, `assets/r466` and `assets/r454`; widget geometry is written in a 480-pixel reference space and scaled at runtime from the device width.
 
 ## Editor settings
 
-Long-press the face and open the pencil/edit screen. The compact 24px Infocal-Classic-style editor has 11 rows:
+Long-press the face and open the pencil/edit screen. The compact 24px Infocal Z style editor has 11 rows:
 
-- **Top, Top right, Bottom right, Bottom, Bottom left, Top left** — six independent edge complication slots. Each row opens a native full-screen list with the same 12 fields as Infocal Classic: Date, World time, Distance, Battery, Steps, Next sun event, Calories, Heart rate, Temperature, Sunrise, Sunset, Empty. Defaults are the original face: Date, World time, Distance, Battery, Steps, Next sun event.
+- **Top, Top right, Bottom right, Bottom, Bottom left, Top left** — six independent edge complication slots. Each row opens a native full-screen list with the same 12 fields as Infocal Z: Date, World time, Distance, Battery, Steps, Next sun event, Calories, Heart rate, Temperature, Sunrise, Sunset, Empty. Defaults, in slot order (Top -> Top right -> Bottom right -> Bottom -> Bottom left -> Top left): Date, World time, Distance, Battery, Steps, Next sun event.
 - **Main** — 21 colours. Index 0 is the original orange; 1–20 are the shared Neo palette. Recolours the chevron panels, diagonals, graph arcs and rim values through pre-generated layers (`layers/base-{main}.png`, `rim/value/{main}/*`).
 - **Accent** — 21 colours. Recolours the height-line contours (`layers/contours-{accent}.png`).
 - **Height lines** — Off / On (On by default) shows or hides the contour layer.
@@ -15,9 +15,9 @@ Long-press the face and open the pencil/edit screen. The compact 24px Infocal-Cl
 
 Edge fields render with a white label and a main-colour value, e.g. `FRI 27 NOV`, `EST. 04:09`, `DIST 6.4 KM`, `BATT 78%`, `STEPS 8496`, `SET 15:42`, `CAL 1234`, `HR 56`, `TEMP 21C`.
 
-## Balance Timer and companion apps
+## Face Timer and companion apps
 
-Companion: **Balance Timer**, app ID **1139772**. Any edge slot set to **World time** shows the first world clock normally (`EST.` label, with the New York/Washington DST-aware fallback) and switches to a curved `TMR MM:SS` / `TMR H:MM:SS` countdown while Balance Timer runs. Tapping that slot opens Balance Timer when the app is installed. Tapping the heart-rate area opens **Health Overview** (app ID 1139582) when installed. Launches are checked with `getAppIdByName` so nothing happens if the companion app is absent.
+Companion: **Face Timer**, app ID **1139772**. Any edge slot set to **World time** shows the first world clock normally (`EST.` label, with the New York/Washington DST-aware fallback) and switches to a curved `TMR MM:SS` / `TMR H:MM:SS` countdown while Face Timer runs. Tapping that slot opens Face Timer when the app is installed. Tapping the heart-rate area opens **Health Overview** (app ID 1139582) when installed. Launches are checked with `getAppIdByName` so nothing happens if the companion app is absent.
 
 The runtime uses the modern API 2.0 bridge in `modern-adapter.txt` (`@zos/ui`, `@zos/sensor`, `@zos/router`, `@zos/fs`, `@zos/device` and guarded `@zos/share-storage`), generated into `watchface/index.js` together with `baseline-runtime.txt` by `scripts/balance21-timer-runtime.cjs`. API 2.0 keeps T-Rex 2 (API 2.1) compatibility; on firmware without share-storage the World time slot simply shows world time. Only an active countdown gets a one-second interval; intervals stop in AOD, on pause/destroy and when the countdown ends. Full AOD keeps a world-time snapshot rather than a stale countdown.
 
@@ -36,5 +36,5 @@ npm run preview
 
 ## History
 
-- 1.0.x–1.1.x: original Balance 2.1 Timer / Timers Arrow development (Balance 2.1 contour redraw, Balance 2 and Balance 3 numerals, curved HR 50–180 scale, Balance Timer countdown protocol, one-second timer scheduling, handoff experiments and diagnostics). Diagnostic UI from 1.1.3–1.1.8 was removed in 1.1.9.
+- 1.0.x–1.1.x: original Balance 2.1 Timer / Time's Arrow development (Balance 2.1 contour redraw, Balance 2 and Balance 3 numerals, curved HR 50–180 scale, Face Timer countdown protocol, one-second timer scheduling, handoff experiments and diagnostics). Diagnostic UI from 1.1.3–1.1.8 was removed in 1.1.9.
 - **1.2.0**: configurable edge complication fields, Main/Accent colour variants as pre-generated layers, Height lines setting, native 466/454 artwork, modern API bridge and compact 11-row editor. Timer countdown now follows any slot set to World time.

@@ -1,4 +1,4 @@
-// Timers Arrow artwork generator (480 reference resolution).
+// Time's Arrow artwork generator (480 reference resolution).
 // Builds layered artwork for editable edge complications, height lines and colours:
 //   layers/base-<main>.png       panels, diagonals, graphs, heart label (no inner tick ring)
 //   layers/contours-<accent>.png height lines in each accent colour
@@ -87,7 +87,7 @@ function baseBody(mainHex, index) {
     body += `<defs><clipPath id="chevron-${k}"><path d="${d}"/></clipPath></defs><path d="${d}" fill="${panel}"/>`;
     body += `<path d="${d}" fill="none" stroke="${outline}" stroke-width="3" clip-path="url(#chevron-${k})"/>`;
   }
-  // No inner minute tick ring: the original Timers Arrow background keeps the area around
+  // No inner minute tick ring: the original Time's Arrow background keeps the area around
   // the numerals clear (panels, graph arcs, diagonals and heart rate only).
   body += `<g fill="none" stroke="#94a0a6" stroke-width="2" opacity=".78"><path d="M139 136L181 183"/><path d="M341 136L299 183"/><path d="M139 350L181 302"/><path d="M341 350L299 302"/></g>`;
   for (const [a, b] of [[-44, 44], [136, 224]]) for (let i = 0; i < 16; i++) {
@@ -148,7 +148,7 @@ async function writeWeatherFrames() {
   }
 }
 
-// Infocal Classic style editor: compact 24 px rows. The six edge slots open full-screen
+// Infocal Z style editor: compact 24 px rows. The six edge slots open full-screen
 // complication lists; colours, height lines, font and AOD cycle in place.
 const FIELDS = ['Date', 'World time', 'Distance', 'Battery', 'Steps', 'Next sun event', 'Calories', 'Heart rate', 'Temperature', 'Sunrise', 'Sunset', 'Empty'];
 const PREFIX = ['Top', 'Top right', 'Bottom right', 'Bottom', 'Bottom left', 'Top left'];
@@ -176,7 +176,7 @@ function editRowSvg(row, option, index) {
 async function writeEditor() {
   fs.rmSync(path.join(out, 'edit'), { recursive: true, force: true });
   fs.mkdirSync(path.join(out, 'edit'), { recursive: true });
-  await png('edit/background.png', 480, 480, '<rect width="480" height="480" fill="black"/><text x="240" y="56" text-anchor="middle" font-family="Arial" font-size="26" fill="#f4f6f5">Timers Arrow</text><text x="240" y="430" text-anchor="middle" font-family="Arial" font-size="17" fill="#93a6aa">Tap a row to change</text>');
+  await png('edit/background.png', 480, 480, '<rect width="480" height="480" fill="black"/><text x="240" y="56" text-anchor="middle" font-family="Arial" font-size="26" fill="#f4f6f5">Time\'s Arrow</text><text x="240" y="430" text-anchor="middle" font-family="Arial" font-size="17" fill="#93a6aa">Tap a row to change</text>');
   await png('edit/tip.png', 360, 32, '<rect width="360" height="32" fill="#000000"/>');
   const widths = [];
   for (let r = 0; r < EDIT_ROWS.length; r++) {
@@ -216,7 +216,7 @@ async function main() {
   await writeMisc();
   fs.writeFileSync(path.join(project, 'source/artwork-options.json'), JSON.stringify({ chars, main: MAIN_COLOURS, accent: ACCENT_COLOURS, weatherCrop: { x: 126, y: 80, w: 228, h: 65 },
     fields: FIELDS, edit: { height: EDIT.height, startY: EDIT.startY, step: EDIT.step, widths: EDIT.widths } }, null, 2) + '\n');
-  console.log(`Timers Arrow artwork generated in assets/r480 (${MAIN_COLOURS.length} main, ${ACCENT_COLOURS.length} accent).`);
+  console.log(`Time's Arrow artwork generated in assets/r480 (${MAIN_COLOURS.length} main, ${ACCENT_COLOURS.length} accent).`);
 }
 if (require.main === module) main().catch(error => { console.error(error); process.exitCode = 1; });
 module.exports = { MAIN_COLOURS, ACCENT_COLOURS, STANDARD, panelColour, outlineColour, contourColour };

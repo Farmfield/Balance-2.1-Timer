@@ -1,9 +1,9 @@
 {
-  "name": "timers-arrow-watchface",
-  "version": "1.2.0",
+  "name": "times-arrow-watchface",
+  "version": "1.3.0",
   "private": true,
   "type": "module",
-  "description": "Timers Arrow watch face with a live Balance Timer countdown, editable edge complications, height lines and colours",
+  "description": "Time's Arrow watch face with a live Face Timer countdown, editable edge complications, height lines and colours",
   "scripts": {
     "generate": "node scripts/balance21-timer-runtime.cjs",
     "artwork": "node scripts/artwork.cjs && node scripts/build-resolution-assets.cjs",

@@ -37,7 +37,7 @@
   "wadaReference": "https://sanzocolors.com/",
   "wadaNote": "Option 3 adapts the Yellow Orange / Dark Tyrian Blue pairing, adding Pale Lemon Yellow; not a claimed original Wada trio.",
   "appId": 1138265,
-  "appName": "Timers Arrow",
+  "appName": "Time's Arrow",
   "version": "1.0.1",
   "timer": {
     "nativeBinding": "hmUI.data_type.COUNT_DOWN",
